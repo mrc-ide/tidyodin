@@ -1,6 +1,6 @@
 Package: tidyodin
 Title: Tidy Output from 'odin2', 'dust2' and 'monty'
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: person("L.", "Whittles", role = c("aut", "cre"),
                   email = "l.whittles@imperial.ac.uk")
 Description: Converts the arrays produced by 'dust2' simulations and
