@@ -82,6 +82,84 @@ ggplot(traj, aes(time, value, colour = beta, group = beta)) +
   scale_colour_met_c("Hokusai2")
 ```
 
+### Sensitivity analysis of two parameters simultaneously
+
+To vary `beta` and `gamma` together, supply each parameter combination as its own row e.g., using `expand.grid()`. 
+
+```{r}
+pars <- expand.grid(beta = c(0.2, 0.3, 0.4, 0.5),
+                    gamma = c(0.1, 0.15, 0.2))
+nrow(pars)
+res <- run_parameter_sets(sir_ode, pars, times = 0:100)
+```
+
+`tidy_pars()` has one row per parameter per set. To label each trajectory
+with both values, take the parameters in wide form instead, with one column
+per parameter. `posterior::as_draws_df()` does this, and its `.draw` column
+is the same as `sample`:
+
+```{r}
+pars_wide <- dplyr::select(as.data.frame(posterior::as_draws_df(res)),
+                           sample = .draw, beta, gamma)
+traj <- dplyr::left_join(tidy_trajectories(res, vars = "I"), pars_wide,
+                         by = "sample")
+traj
+```
+
+If there are only a few values of each parameter, colour and faceting can be used to distinguish the parameter combinations.
+
+```{r}
+ggplot(traj, aes(time, value, colour = beta, group = beta)) +
+  geom_line() +
+  facet_wrap(vars(gamma), labeller = label_both) +
+  scale_colour_met_c("Hokusai2") +
+  labs(y = "I")
+```
+
+For a finer grid there may be too many trajectories to explicitly plot while maintaining visual clarity, so we can summarise each run by the outcome(s) of interest and plot those against both parameters.
+Here 676 parameter combinations are run together in one system, keeping only `I` (number currently infected) over a year:
+
+```{r}
+pars <- expand.grid(beta = seq(0.1, 0.6, by = 0.02),
+                    gamma = seq(0.05, 0.3, by = 0.01))
+res <- run_parameter_sets(sir_ode, pars, times = 0:365,
+                          save_trajectories = "I")
+
+pars_wide <- dplyr::select(as.data.frame(posterior::as_draws_df(res)),
+                           sample = .draw, beta, gamma)
+outcomes <- dplyr::summarise(tidy_trajectories(res),
+                             peak_size = max(value),
+                             peak_time = time[which.max(value)],
+                             .by = sample)
+outcomes <- dplyr::left_join(outcomes, pars_wide, by = "sample")
+outcomes
+```
+
+The dashed lines join
+combinations with the same basic reproduction number,
+$R_0 = \beta / \gamma$, of 1, 2, 4 and 8 from top left to bottom right.
+
+```{r}
+r0_lines <- geom_contour(aes(z = beta / gamma), breaks = c(1, 2, 4, 8),
+                         colour = "white", linetype = "dashed")
+
+ggplot(outcomes, aes(beta, gamma)) +
+  geom_raster(aes(fill = peak_size)) +
+  r0_lines +
+  scale_fill_met_c("Hokusai2") +
+  labs(fill = "peak I")
+
+ggplot(dplyr::filter(outcomes, peak_time > 0), aes(beta, gamma)) +
+  geom_raster(aes(fill = peak_time)) +
+  r0_lines +
+  scale_fill_met_c("Hokusai3") +
+  labs(fill = "day of peak")
+```
+
+The size of the peak follows the $R_0$ contours (white lines): it depends on `beta` and `gamma` only through their ratio since $R_0 = \frac{\beta}{\gamma}$. Only trajectories with $R_0 > 0 $ and therefore an epidemic peak are plotted. 
+
+This same method works for a two-parameter sensitivity analysis of a stochastic model with `n_particles`. Join both parameters to the trajectories as above and `summarise_trajectories()` keeps them both as groups, giving a summary per combination.
+
 ### A stochastic model
 
 The same model in discrete time with stochastic transitions, also tracking
