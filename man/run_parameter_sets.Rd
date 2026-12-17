@@ -23,7 +23,8 @@ run_parameter_sets(
 }
 \arguments{
 \item{generator}{An odin2 model generator, as returned by
-\code{\link[odin2:odin]{odin2::odin()}}. When rerunning a fitted model, pass the filter or
+\code{\link[odin2:odin]{odin2::odin()}}, or an odin (v1) generator, as returned by
+\code{odin::odin()}. When rerunning a fitted model, pass the filter or
 unfilter used for the fit instead: the model, its time step and
 start time, and whether it is deterministic are then taken from
 the fit rather than given again.}
@@ -61,7 +62,7 @@ run for each parameter set.}
 should be run deterministically, replacing random draws with their
 expectations. Has no effect on ODE models, which are always
 deterministic. By default \code{FALSE}, or as the fit if \code{generator} is
-a filter or unfilter.}
+a filter or unfilter. Not available for odin (v1) models.}
 
 \item{n_samples}{Optional number of parameter sets to select at random
 from \code{pars}. If given, the result has a single chain.}
@@ -75,9 +76,14 @@ or a character vector of variable names to save.}
 \item{dt, ode_control}{Time step for discrete-time models and
 control for ODE models, passed to \code{\link[dust2:dust_system_create]{dust2::dust_system_create()}}.
 By default those of the fit if \code{generator} is a filter or
-unfilter, and otherwise the model's defaults.}
+unfilter, and otherwise the model's defaults. For an odin (v1)
+model, \code{dt} can't be used, and \code{ode_control} is a list of extra
+arguments to the model's \verb{$run()} method, such as
+\code{list(method = "ode45")}.}
 
-\item{seed, n_threads}{Passed to \code{\link[dust2:dust_system_create]{dust2::dust_system_create()}}.}
+\item{seed, n_threads}{Passed to \code{\link[dust2:dust_system_create]{dust2::dust_system_create()}}. For an
+odin (v1) model, \code{seed} is passed to \code{\link[=set.seed]{set.seed()}} and \code{n_threads}
+is not used.}
 }
 \value{
 An object of class \code{monty_samples}, with elements:
@@ -95,8 +101,9 @@ as an attribute, so \code{\link[=tidy_trajectories]{tidy_trajectories()}} and
 \code{\link[=continue_parameter_sets]{continue_parameter_sets()}} need no further information.
 }
 \description{
-Simulate an odin2 model from its initial conditions, once for each of
-a collection of parameter sets such as posterior draws or scenarios.
+Simulate an odin2 or odin (v1) model from its initial conditions, once
+for each of a collection of parameter sets such as posterior draws or
+scenarios.
 The result has the same structure as the output of
 \code{\link[monty:monty_sample]{monty::monty_sample()}}, so it can be passed to \code{\link[=tidy_trajectories]{tidy_trajectories()}},
 \code{\link[=tidy_pars]{tidy_pars()}} and to monty's own tools such as
@@ -114,6 +121,15 @@ parameters that produced it.
 All parameter sets are run together in a single dust2 system, so
 every set must produce a model with the same state (for example, the
 same array sizes).
+
+A model written for the original odin package (odin v1) is run once
+per parameter set with \code{generator$new(user = pars)} and its \verb{$run()}
+method, and the output is arranged exactly as for odin2, so the tidy
+functions work in the same way. Variables created with \code{output()} are
+saved in the trajectories (but are not part of the final state).
+Multiple particles need a discrete-time model, as they are produced
+with \verb{$run()}'s \code{replicate} argument, and random numbers come from R,
+so use \code{seed} or \code{\link[=set.seed]{set.seed()}} to make a run reproducible.
 
 To compare scenarios, call this once per scenario and combine the
 tidied results with \code{dplyr::bind_rows(..., .id = "scenario")}. For a
