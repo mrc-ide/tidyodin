@@ -2,12 +2,12 @@
 % Please edit documentation in R/simulation.R
 \name{tidy_simulation}
 \alias{tidy_simulation}
-\title{Tidy the output of a dust2 simulation}
+\title{Tidy the output of a dust2 or odin simulation}
 \usage{
 tidy_simulation(
   y,
   sys,
-  times,
+  times = NULL,
   index_state = NULL,
   vars = NULL,
   dims = NULL,
@@ -16,14 +16,19 @@ tidy_simulation(
 }
 \arguments{
 \item{y}{An array returned by \code{\link[dust2:dust_system_simulate]{dust2::dust_system_simulate()}}, or by
-\code{\link[dust2:dust_system_state]{dust2::dust_system_state()}} if \code{times} is \code{NULL}.}
+\code{\link[dust2:dust_system_state]{dust2::dust_system_state()}} if \code{times} is \code{NULL}. Or the matrix (or
+array, with \code{replicate}) returned by an odin (v1) model's \verb{$run()}.}
 
-\item{sys}{The \code{dust_system} that produced \code{y}.}
+\item{sys}{The \code{dust_system} that produced \code{y}, or the odin (v1)
+model (created with \code{generator$new()}) that produced it.}
 
 \item{times}{The times passed to \code{\link[dust2:dust_system_simulate]{dust2::dust_system_simulate()}}.
-Use \code{NULL} if \code{y} is a state with no time dimension.}
+Use \code{NULL} if \code{y} is a state with no time dimension. For an odin
+(v1) model the times are read from \code{y} and this can be left out;
+if given, it must match them.}
 
-\item{index_state}{The \code{index_state} used to produce \code{y}, if any.}
+\item{index_state}{The \code{index_state} used to produce \code{y}, if any.
+Not used for odin (v1) models.}
 
 \item{vars}{Optional character vector of variables to keep, for
 example \code{c("I", "incidence")}. Selecting variables before reshaping
@@ -48,16 +53,22 @@ dimension (\code{NA} for variables without that dimension) and \code{value}.
 }
 \description{
 Convert the array returned by \code{\link[dust2:dust_system_simulate]{dust2::dust_system_simulate()}} (or the
-state returned by \code{\link[dust2:dust_system_state]{dust2::dust_system_state()}}) into a long-format
-tibble with one row per variable, time, particle and group.
+state returned by \code{\link[dust2:dust_system_state]{dust2::dust_system_state()}}), or the output of an
+odin (v1) model's \verb{$run()} method, into a long-format tibble with one
+row per variable, time, particle and group.
 }
 \details{
-The array on its own does not say whether its middle dimensions are
-particles or parameter groups, nor what its times were, so the system
-that produced it and the times are needed too.
+A dust2 array on its own does not say whether its middle dimensions
+are particles or parameter groups, nor what its times were, so the
+system that produced it and the times are needed too.
+
+Output from an odin (v1) model already carries its times and the
+names of its variables, so \code{times} can be left out. Variables created
+with \code{output()} are included alongside the state, and the replicates
+of a discrete-time model run with \code{replicate} become particles.
 }
 \examples{
-\dontshow{if (requireNamespace("odin2", quietly = TRUE) && interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (requireNamespace("odin2", quietly = TRUE) && interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 sir <- odin2::odin({
   deriv(S) <- -beta * S * I / N
   deriv(I) <- beta * S * I / N - gamma * I
@@ -72,5 +83,19 @@ dust2::dust_system_set_state_initial(sys)
 t <- seq(0, 100)
 y <- dust2::dust_system_simulate(sys, t)
 tidy_simulation(y, sys, t)
+\dontshow{\}) # examplesIf}
+\dontshow{if (requireNamespace("odin", quietly = TRUE) && interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+# The same model written for odin (v1)
+gen <- odin::odin({
+  deriv(S) <- -beta * S * I / N
+  deriv(I) <- beta * S * I / N - gamma * I
+  initial(S) <- N - 1
+  initial(I) <- 1
+  N <- user(1000)
+  beta <- user(0.4)
+  gamma <- user(0.1)
+})
+mod <- gen$new()
+tidy_simulation(mod$run(0:100), mod)
 \dontshow{\}) # examplesIf}
 }

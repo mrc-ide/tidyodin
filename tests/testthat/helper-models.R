@@ -114,3 +114,54 @@ sir_fit_grouped <- function(...) {
   }
   cache[[key]]
 }
+
+## Models written for odin (v1), the first matching the "ode" model above
+model1 <- function(name) {
+  testthat::skip_if_not_installed("odin")
+  key <- paste0("odin1_", name)
+  if (is.null(cache[[key]])) {
+    cache[[key]] <- switch(
+      name,
+      ode = odin::odin({
+        deriv(S) <- -beta * S * I / N
+        deriv(I) <- beta * S * I / N - gamma * I
+        initial(S) <- N - 1
+        initial(I) <- 1
+        N <- user(1000)
+        beta <- user(0.4)
+        gamma <- user(0.1)
+      }, verbose = FALSE),
+      age = odin::odin({
+        deriv(S[, ]) <- -beta * S[i, j] * sum(I) / N
+        deriv(I[, ]) <- beta * S[i, j] * sum(I) / N - gamma * I[i, j]
+        deriv(R[]) <- gamma * sum(I[i, ])
+        initial(S[, ]) <- N / (n_age * n_vax) - 1
+        initial(I[, ]) <- 1
+        initial(R[]) <- 0
+        output(prevalence) <- sum(I) / N
+        N <- user(1000)
+        beta <- user(0.4)
+        gamma <- user(0.1)
+        n_age <- user(2)
+        n_vax <- user(3)
+        dim(S) <- c(n_age, n_vax)
+        dim(I) <- c(n_age, n_vax)
+        dim(R) <- n_age
+      }, verbose = FALSE),
+      sir = odin::odin({
+        update(S) <- S - n_SI
+        update(I) <- I + n_SI - n_IR
+        update(R) <- R + n_IR
+        n_SI <- rbinom(S, 1 - exp(-beta * I / N))
+        n_IR <- rbinom(I, 1 - exp(-gamma))
+        initial(S) <- N - I0
+        initial(I) <- I0
+        initial(R) <- 0
+        N <- user(1000)
+        I0 <- user(10)
+        beta <- user(0.2)
+        gamma <- user(0.1)
+      }, verbose = FALSE))
+  }
+  cache[[key]]
+}

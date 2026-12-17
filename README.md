@@ -6,7 +6,7 @@
 [![codecov.io](https://codecov.io/github/mrc-ide/tidyodin/coverage.svg?branch=main)](https://codecov.io/github/mrc-ide/tidyodin?branch=main)
 <!-- badges: end -->
 
-Tidy output from [odin2](https://mrc-ide.github.io/odin2), [dust2](https://mrc-ide.github.io/dust2) and [monty](https://mrc-ide.github.io/monty), ready for ggplot2.
+Tidy output from [odin2](https://mrc-ide.github.io/odin2) (or [odin](https://mrc-ide.github.io/odin)), [dust2](https://mrc-ide.github.io/dust2) and [monty](https://mrc-ide.github.io/monty), ready for ggplot2.
 
 dust2 and monty return arrays whose layout depends on how the model was run. This package converts them to long-format tibbles with one row per value.
 
@@ -24,6 +24,8 @@ Two functions run a model over many parameter sets and return an object with the
 |---|---|
 | `run_parameter_sets()` | runs from the initial state, for posterior draws, a data frame of scenarios or a list, with optional `fixed` parameters, several particles per set, or a deterministic run |
 | `continue_parameter_sets()` | carries on from the final state and time of a fit or a previous run |
+
+Models written for the original [odin](https://mrc-ide.github.io/odin) package (odin v1) work too: pass the model to `tidy_simulation()` with the output of its `$run()` method, or an odin generator to `run_parameter_sets()`.
 
 ## Installation
 

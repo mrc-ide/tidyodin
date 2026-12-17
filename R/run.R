@@ -1,7 +1,8 @@
 #' Run a model over many parameter sets
 #'
-#' Simulate an odin2 model from its initial conditions, once for each of
-#' a collection of parameter sets such as posterior draws or scenarios.
+#' Simulate an odin2 or odin (v1) model from its initial conditions, once
+#' for each of a collection of parameter sets such as posterior draws or
+#' scenarios.
 #' The result has the same structure as the output of
 #' [monty::monty_sample()], so it can be passed to [tidy_trajectories()],
 #' [tidy_pars()] and to monty's own tools such as
@@ -19,6 +20,15 @@
 #' every set must produce a model with the same state (for example, the
 #' same array sizes).
 #'
+#' A model written for the original odin package (odin v1) is run once
+#' per parameter set with `generator$new(user = pars)` and its `$run()`
+#' method, and the output is arranged exactly as for odin2, so the tidy
+#' functions work in the same way. Variables created with `output()` are
+#' saved in the trajectories (but are not part of the final state).
+#' Multiple particles need a discrete-time model, as they are produced
+#' with `$run()`'s `replicate` argument, and random numbers come from R,
+#' so use `seed` or [set.seed()] to make a run reproducible.
+#'
 #' To compare scenarios, call this once per scenario and combine the
 #' tidied results with `dplyr::bind_rows(..., .id = "scenario")`. For a
 #' counterfactual based on a fit, convert the samples to a data frame
@@ -26,7 +36,8 @@
 #' pass the data frame as `pars`.
 #'
 #' @param generator An odin2 model generator, as returned by
-#'   [odin2::odin()]. When rerunning a fitted model, pass the filter or
+#'   [odin2::odin()], or an odin (v1) generator, as returned by
+#'   `odin::odin()`. When rerunning a fitted model, pass the filter or
 #'   unfilter used for the fit instead: the model, its time step and
 #'   start time, and whether it is deterministic are then taken from
 #'   the fit rather than given again.
@@ -63,7 +74,7 @@
 #'   should be run deterministically, replacing random draws with their
 #'   expectations. Has no effect on ODE models, which are always
 #'   deterministic. By default `FALSE`, or as the fit if `generator` is
-#'   a filter or unfilter.
+#'   a filter or unfilter. Not available for odin (v1) models.
 #'
 #' @param n_samples Optional number of parameter sets to select at random
 #'   from `pars`. If given, the result has a single chain.
@@ -77,9 +88,14 @@
 #' @param dt,ode_control Time step for discrete-time models and
 #'   control for ODE models, passed to [dust2::dust_system_create()].
 #'   By default those of the fit if `generator` is a filter or
-#'   unfilter, and otherwise the model's defaults.
+#'   unfilter, and otherwise the model's defaults. For an odin (v1)
+#'   model, `dt` can't be used, and `ode_control` is a list of extra
+#'   arguments to the model's `$run()` method, such as
+#'   `list(method = "ode45")`.
 #'
-#' @param seed,n_threads Passed to [dust2::dust_system_create()].
+#' @param seed,n_threads Passed to [dust2::dust_system_create()]. For an
+#'   odin (v1) model, `seed` is passed to [set.seed()] and `n_threads`
+#'   is not used.
 #'
 #' @return An object of class `monty_samples`, with elements:
 #'
@@ -304,6 +320,11 @@ simulate_sets <- function(spec, m, shape, times, state, time_start,
     shape <- c(length(draws), 1L)
   }
   n_groups <- ncol(m)
+  if (!isTRUE(save_trajectories) && !is.character(save_trajectories)) {
+    cli::cli_abort(
+      "{.arg save_trajectories} must be {.code TRUE} or a character vector",
+      call = call)
+  }
 
   pars_list <- lapply(seq_len(n_groups), function(i) {
     p <- list()
@@ -313,57 +334,51 @@ simulate_sets <- function(spec, m, shape, times, state, time_start,
     utils::modifyList(p, as.list(spec$fixed))
   })
 
-  sys <- dust2::dust_system_create(
-    spec$generator, pars_list, n_particles = n_particles,
-    n_groups = n_groups, time = time_start, dt = spec$dt,
-    ode_control = spec$ode_control, seed = seed,
-    deterministic = spec$deterministic, n_threads = n_threads,
-    preserve_particle_dimension = TRUE, preserve_group_dimension = TRUE)
-  names_state <- sys$packer_state$names()
-  n_state <- length(names_state)
-
-  if (is.null(state)) {
-    dust2::dust_system_set_state_initial(sys)
+  if (is_odin1_generator(spec$generator)) {
+    n_state <- length(
+      spec$generator$new(user = pars_list[[1]])$initial(time_start))
+    if (!is.null(state)) {
+      state <- prepare_state(state, n_state, n_particles, n_total, draws,
+                             state_has_particles, call)
+    }
+    out <- simulate_sets_odin1(spec, pars_list, times, state, time_start,
+                               n_particles, save_trajectories, seed, call)
+    y <- out$y
+    state_end <- out$state_end
+    names_state <- out$names_state
+    names_trajectories <- out$names_trajectories
   } else {
-    n_each <- if (state_has_particles) n_particles else 1
-    expected <- n_state * n_each * n_total
-    if (length(state) != expected || NROW(state) != n_state) {
-      found <- paste(dim(state) %||% length(state), collapse = " x ")
-      cli::cli_abort(
-        c("Unexpected size for the state to continue from",
-          x = paste("Expected {n_state} state variable{?s} for each of",
-                    "{n_total} parameter set{?s}"),
-          x = "Found {.val {found}}"),
-        call = call)
-    }
-    ## state x particle x group, or state x group repeated over particles
-    state <- array(state, c(n_state * n_each, n_total))[, draws, drop = FALSE]
-    if (!state_has_particles) {
-      state <- state[, rep(seq_len(n_groups), each = n_particles),
-                     drop = FALSE]
-    }
-    dust2::dust_system_set_state(
-      sys, array(state, c(n_state, n_particles, n_groups)))
-  }
+    sys <- dust2::dust_system_create(
+      spec$generator, pars_list, n_particles = n_particles,
+      n_groups = n_groups, time = time_start, dt = spec$dt,
+      ode_control = spec$ode_control, seed = seed,
+      deterministic = spec$deterministic, n_threads = n_threads,
+      preserve_particle_dimension = TRUE, preserve_group_dimension = TRUE)
+    names_state <- sys$packer_state$names()
+    n_state <- length(names_state)
 
-  index_state <- NULL
-  names_trajectories <- names_state
-  if (is.character(save_trajectories)) {
-    index_state <- sys$packer_state$subset(save_trajectories)$index
-    names_trajectories <- names_state[index_state]
-  } else if (!isTRUE(save_trajectories)) {
-    cli::cli_abort(
-      "{.arg save_trajectories} must be {.code TRUE} or a character vector",
-      call = call)
-  }
+    if (is.null(state)) {
+      dust2::dust_system_set_state_initial(sys)
+    } else {
+      dust2::dust_system_set_state(
+        sys, prepare_state(state, n_state, n_particles, n_total, draws,
+                           state_has_particles, call))
+    }
 
-  ## state x particle x group x time
-  y <- dust2::dust_system_simulate(sys, times, index_state = index_state)
-  y <- aperm(y, c(1, 2, 4, 3))
+    index_state <- NULL
+    names_trajectories <- names_state
+    if (is.character(save_trajectories)) {
+      index_state <- sys$packer_state$subset(save_trajectories)$index
+      names_trajectories <- names_state[index_state]
+    }
+
+    ## state x particle x group x time
+    y <- dust2::dust_system_simulate(sys, times, index_state = index_state)
+    y <- aperm(y, c(1, 2, 4, 3))
+    state_end <- dust2::dust_system_state(sys)
+  }
   particle <- if (n_particles > 1) n_particles else NULL
   dim(y) <- c(length(names_trajectories), particle, length(times), shape)
-
-  state_end <- dust2::dust_system_state(sys)
   dim(state_end) <- c(n_state, particle, shape)
 
   pars_array <- array(m, c(nrow(m), shape),
@@ -385,6 +400,33 @@ simulate_sets <- function(spec, m, shape, times, state, time_start,
                                 n_particles = n_particles,
                                 spec = spec)
   ret
+}
+
+
+## Arrange a state to continue from as state x particle x group. `state`
+## has one column per parameter set (each holding every particle if
+## `state_has_particles`), for all `n_total` sets of which `draws` are
+## being run.
+prepare_state <- function(state, n_state, n_particles, n_total, draws,
+                          state_has_particles, call) {
+  n_each <- if (state_has_particles) n_particles else 1
+  expected <- n_state * n_each * n_total
+  if (length(state) != expected || NROW(state) != n_state) {
+    found <- paste(dim(state) %||% length(state), collapse = " x ")
+    cli::cli_abort(
+      c("Unexpected size for the state to continue from",
+        x = paste("Expected {n_state} state variable{?s} for each of",
+                  "{n_total} parameter set{?s}"),
+        x = "Found {.val {found}}"),
+      call = call)
+  }
+  n_groups <- length(draws)
+  state <- array(state, c(n_state * n_each, n_total))[, draws, drop = FALSE]
+  if (!state_has_particles) {
+    state <- state[, rep(seq_len(n_groups), each = n_particles),
+                   drop = FALSE]
+  }
+  array(state, c(n_state, n_particles, n_groups))
 }
 
 
