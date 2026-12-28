@@ -20,12 +20,17 @@ test_that("run over a list of parameter sets", {
   y <- dust2::dust_system_simulate(sys, t)
   expect_equal(res$observations$trajectories[, , 2, 1], y)
 
+  ## plain parameter sets have no chains, so runs are identified by
+  ## sample alone
   tidy <- tidy_trajectories(res)
-  expect_named(tidy, c("chain", "iteration", "sample", "time", "variable",
-                       "value"))
+  expect_named(tidy, c("sample", "time", "variable", "value"))
   expect_equal(tidy$value[tidy$variable == "I" & tidy$sample == 2], y[2, ])
+  expect_named(tidy_pars(res), c("sample", "parameter", "value"))
   expect_equal(nrow(tidy_pars(res)), 3)
+  expect_named(tidy_state(res), c("sample", "variable", "value"))
   expect_equal(nrow(tidy_state(res)), 6)
+  expect_equal(tidy_density(res),
+               tibble::tibble(sample = 1:3, density = NA_real_))
 })
 
 test_that("fixed parameters are used but not recorded as parameters", {
@@ -117,6 +122,8 @@ test_that("run from samples keeps chains and matches the fit layout", {
   expect_equal(dim(res$observations$trajectories), c(4, 11, 30, 3))
   expect_equal(names(tidy_trajectories(res)),
                names(tidy_trajectories(s, fit$filter)))
+  expect_named(tidy_density(res), c("chain", "iteration", "sample",
+                                    "density"))
 
   ## each run uses the right parameters: check against a direct run
   p <- lapply(seq_len(90), function(i) {
@@ -161,6 +168,8 @@ test_that("can rerun a fit with changed parameters", {
   expect_equal(dim(none$pars), dim(s$pars))
   expect_equal(none$pars["gamma", , ], s$pars["gamma", , ])
   expect_true(all(none$pars["beta", , ] == 0))
+  expect_equal(tidy_pars(none)[c("chain", "iteration", "sample")],
+               tidy_pars(s)[c("chain", "iteration", "sample")])
 
   ## without a packer, other parameters come from fixed
   none2 <- run_parameter_sets(fit$filter, pars, 0:5,
@@ -172,6 +181,8 @@ test_that("can rerun a fit with changed parameters", {
   sub <- run_parameter_sets(fit$filter, pars[c(1, 40, 41), ], 0:5,
                             packer = sir_packer())
   expect_equal(dim(sub$pars), c(2, 3, 1))
+  expect_named(tidy_trajectories(sub),
+               c("sample", "time", "variable", "value"))
 })
 
 test_that("model settings are taken from a filter", {
@@ -205,6 +216,9 @@ test_that("can subset draws and saved variables", {
   expect_equal(dim(res$pars), c(2, 5, 1))
   expect_equal(dim(res$observations$trajectories), c(2, 6, 5, 1))
   expect_setequal(tidy_trajectories(res)$variable, c("S", "R"))
+  ## a random subset of draws loses its chain structure
+  expect_named(tidy_trajectories(res),
+               c("sample", "time", "variable", "value"))
   expect_setequal(tidy_state(res)$variable, c("S", "I", "R", "incidence"))
 })
 
@@ -215,8 +229,7 @@ test_that("can run several particles per parameter set", {
   expect_equal(dim(res$observations$trajectories), c(4, 5, 7, 2, 1))
   expect_equal(dim(res$observations$state), c(4, 5, 2, 1))
   tidy <- tidy_trajectories(res)
-  expect_named(tidy, c("chain", "iteration", "sample", "particle", "time",
-                       "variable", "value"))
+  expect_named(tidy, c("sample", "particle", "time", "variable", "value"))
   r <- tidy[tidy$variable == "I" & tidy$particle == 4 & tidy$sample == 2, ]
   expect_equal(r$value, res$observations$trajectories[2, 4, , 2, 1])
   expect_equal(res$observations$trajectories[1, , 1, , ], matrix(990, 5, 2))
@@ -276,4 +289,12 @@ test_that("chains are only kept when samples divide evenly into them", {
   pars <- data.frame(chain = c(1, 2, 2), beta = c(0.2, 0.3, 0.4))
   res <- run_parameter_sets(model("ode"), pars, 0:2)
   expect_equal(dim(res$pars), c(1, 3, 1))
+  expect_named(tidy_trajectories(res),
+               c("sample", "time", "variable", "value"))
+
+  ## a single chain is still a chain
+  pars <- data.frame(chain = c(1, 1, 1), beta = c(0.2, 0.3, 0.4))
+  res <- run_parameter_sets(model("ode"), pars, 0:2)
+  expect_named(tidy_trajectories(res),
+               c("chain", "iteration", "sample", "time", "variable", "value"))
 })

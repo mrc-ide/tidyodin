@@ -71,7 +71,8 @@ example \code{list(age = c("child", "adult"))}. Labelled dimensions
 become factors. Use the name \code{group} to label parameter groups.}
 }
 \value{
-A tibble with columns \code{chain}, \code{iteration}, \code{sample},
+A tibble with columns \code{chain} and \code{iteration} (for a fit;
+see \code{\link[=run_parameter_sets]{run_parameter_sets()}} for when its output has them), \code{sample},
 \code{group} and \code{particle} (where present), \code{time} (except for
 \code{tidy_state()}), \code{variable}, one column per array dimension and
 \code{value}.

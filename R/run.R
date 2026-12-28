@@ -39,7 +39,8 @@
 #'     treated as parameters: `.chain`, `.iteration` and `.draw`, as
 #'     produced by [posterior::as_draws_df()], or `chain`, `iteration`
 #'     and `sample`, as used in this package. The chain column is used to
-#'     keep chains
+#'     keep chains, if the draws are ordered by chain with the same
+#'     number in each
 #'   * a list of parameter lists; without a `packer`, elements that are
 #'     the same in every set are treated as fixed
 #'   * a matrix with one column per parameter set (requires `packer`)
@@ -66,7 +67,8 @@
 #'   a filter or unfilter.
 #'
 #' @param n_samples Optional number of parameter sets to select at random
-#'   from `pars`. If given, the result has a single chain.
+#'   from `pars`. If given, the result has a single chain, and the tidied
+#'   output identifies runs by `sample` alone.
 #'
 #' @param time_start The time at which the model starts. By default
 #'   0, or as the fit if `generator` is a filter or unfilter.
@@ -94,6 +96,12 @@
 #'   as an attribute, so [tidy_trajectories()] and
 #'   [continue_parameter_sets()] need no further information.
 #'
+#'   Chains only mean something when the parameter sets came from a fit.
+#'   For other parameter sets (a list, a matrix, or a data frame without
+#'   a chain column) the result has a single chain, and the tidied
+#'   output identifies each run by `sample` alone, without the `chain`
+#'   and `iteration` columns that it has for a fit.
+#'
 #' @export
 run_parameter_sets <- function(generator, pars, times, packer = NULL,
                                fixed = NULL, n_particles = 1,
@@ -120,6 +128,7 @@ run_parameter_sets <- function(generator, pars, times, packer = NULL,
                ode_control = ode_control,
                deterministic = deterministic %||% FALSE)
   simulate_sets(spec, p$matrix, c(p$n_samples, p$n_chains), times,
+                chains = p$chains,
                 state = NULL, time_start = time_start %||% 0,
                 n_particles = n_particles, n_samples = n_samples,
                 save_trajectories = save_trajectories, seed = seed,
@@ -231,8 +240,10 @@ continue_parameter_sets <- function(samples, times, obj = NULL,
                  deterministic = obj$deterministic)
     time <- time %||% max(obj$inputs$time)
     n_particles_prev <- 1
+    chains <- TRUE
   } else {
     time <- time %||% utils::tail(meta$times, 1)
+    chains <- meta$chains %||% TRUE
     save_trajectories <- save_trajectories %||%
       unique(parse_names(meta$names_trajectories)$variable)
     ## A state given explicitly has one column per parameter set, so the
@@ -278,7 +289,8 @@ continue_parameter_sets <- function(samples, times, obj = NULL,
     n_particles <- n_particles_prev
   }
 
-  simulate_sets(spec, m, shape, times, state = state, time_start = time,
+  simulate_sets(spec, m, shape, times, chains = chains, state = state,
+                time_start = time,
                 n_particles = n_particles %||% 1, n_samples = n_samples,
                 save_trajectories = save_trajectories %||% TRUE, seed = seed,
                 n_threads = n_threads,
@@ -287,12 +299,15 @@ continue_parameter_sets <- function(samples, times, obj = NULL,
 
 
 ## The shared engine. `m` is a matrix of parameters with one column per
-## run and `shape` is c(n_samples, n_chains). `spec` holds everything
+## run and `shape` is c(n_samples, n_chains). `chains` says whether
+## those chains are real (the runs came from a fit), and so whether the
+## tidied output should identify runs by chain and iteration as well as
+## by sample. `spec` holds everything
 ## needed to turn a column of `m` into the parameters for the model; it
 ## is stored on the result so that a run can be continued, and it stays
 ## valid if the result is thinned because parameters are always rebuilt
 ## from `pars`.
-simulate_sets <- function(spec, m, shape, times, state, time_start,
+simulate_sets <- function(spec, m, shape, times, chains, state, time_start,
                           n_particles, n_samples, save_trajectories, seed,
                           n_threads, state_has_particles = FALSE,
                           call = rlang::caller_env()) {
@@ -302,6 +317,7 @@ simulate_sets <- function(spec, m, shape, times, state, time_start,
     draws <- sort(sample.int(n_total, n_samples))
     m <- m[, draws, drop = FALSE]
     shape <- c(length(draws), 1L)
+    chains <- FALSE
   }
   n_groups <- ncol(m)
 
@@ -383,6 +399,7 @@ simulate_sets <- function(spec, m, shape, times, state, time_start,
                                 names_state = names_state,
                                 times = times,
                                 n_particles = n_particles,
+                                chains = chains,
                                 spec = spec)
   ret
 }
@@ -401,12 +418,14 @@ prepare_pars <- function(pars, packer, call = rlang::caller_env()) {
     cli::cli_abort("Grouped packers are not supported", call = call)
   }
   n_chains <- 1L
+  chains <- FALSE
   fixed <- NULL
 
   if (inherits(pars, "monty_samples")) {
     need_packer("a {.cls monty_samples} object")
     pars <- check_samples(pars, call)
     n_chains <- dim(pars$pars)[[3]]
+    chains <- TRUE
     m <- pars$pars
     dim(m) <- c(nrow(m), prod(dim(m)[-1]))
     rownames(m) <- rownames(pars$pars)
@@ -415,7 +434,10 @@ prepare_pars <- function(pars, packer, call = rlang::caller_env()) {
     if (nrow(pars) == 0) {
       cli::cli_abort("{.arg pars} has no rows", call = call)
     }
-    n_chains <- chains_from_draws(pars$.chain %||% pars$chain)
+    chain <- pars$.chain %||% pars$chain
+    n_chains <- chains_from_draws(chain)
+    ## Only keep chains if the chain column was used as it stands
+    chains <- !is.null(chain) && length(unique(chain)) == n_chains
     pars <- as.data.frame(pars)
     pars <- pars[setdiff(names(pars), draw_columns)]
     if (is.null(packer)) {
@@ -465,7 +487,8 @@ prepare_pars <- function(pars, packer, call = rlang::caller_env()) {
 
   dimnames(m) <- list(rownames(m), NULL)
   list(matrix = m, packer = packer, fixed = fixed,
-       n_samples = ncol(m) %/% n_chains, n_chains = n_chains)
+       n_samples = ncol(m) %/% n_chains, n_chains = n_chains,
+       chains = chains)
 }
 
 
