@@ -135,28 +135,43 @@ outcomes <- dplyr::left_join(outcomes, pars_wide, by = "sample")
 outcomes
 ```
 
-The dashed lines join
-combinations with the same basic reproduction number,
-$R_0 = \beta / \gamma$, of 1, 2, 4 and 8 from top left to bottom right.
+The dashed lines join combinations with the same basic reproduction
+number, $R_0 = \beta / \gamma$. Each is labelled near where it leaves the
+grid:
 
 ```{r}
-r0_lines <- geom_contour(aes(z = beta / gamma), breaks = c(1, 2, 4, 8),
-                         colour = "white", linetype = "dashed")
+r0 <- data.frame(R0 = c(1, 2, 4, 8))
+r0$beta <- 0.95 * pmin(max(outcomes$beta), max(outcomes$gamma) * r0$R0)
+r0$gamma <- r0$beta / r0$R0
+
+r0_lines <- list(
+  geom_contour(aes(z = beta / gamma), breaks = r0$R0,
+               colour = "white", linetype = "dashed"),
+  geom_label(aes(label = paste("R[0] ==", R0)), data = r0, parse = TRUE,
+             size = 3))
 
 ggplot(outcomes, aes(beta, gamma)) +
   geom_raster(aes(fill = peak_size)) +
   r0_lines +
   scale_fill_met_c("Hokusai2") +
   labs(fill = "peak I")
-
-ggplot(dplyr::filter(outcomes, peak_time > 0), aes(beta, gamma)) +
-  geom_raster(aes(fill = peak_time)) +
-  r0_lines +
-  scale_fill_met_c("Hokusai3") +
-  labs(fill = "day of peak")
 ```
 
-The size of the peak follows the $R_0$ contours (white lines): it depends on `beta` and `gamma` only through their ratio since $R_0 = \frac{\beta}{\gamma}$. Only trajectories with $R_0 > 0 $ and therefore an epidemic peak are plotted. 
+The size of the peak follows the $R_0$ contours: it depends on `beta` and
+`gamma` only through their ratio.
+
+Where $R_0 \le 1$ there is no epidemic: `I` falls from the start, so its
+peak is at time 0. Those runs are shown in grey on the day of the peak:
+
+```{r}
+outcomes$peak_time[outcomes$peak_time == 0] <- NA
+
+ggplot(outcomes, aes(beta, gamma)) +
+  geom_raster(aes(fill = peak_time)) +
+  r0_lines +
+  scale_fill_met_c("Hokusai3", na.value = "grey60") +
+  labs(fill = "day of peak")
+```
 
 This same method works for a two-parameter sensitivity analysis of a stochastic model with `n_particles`. Join both parameters to the trajectories as above and `summarise_trajectories()` keeps them both as groups, giving a summary per combination.
 
