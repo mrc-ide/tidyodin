@@ -19,3 +19,7 @@ Useful links:
 ## Author
 
 **Maintainer**: L. Whittles <l.whittles@imperial.ac.uk>
+
+Other contributors:
+
+- Alexis Vargas Richards \[contributor\]
