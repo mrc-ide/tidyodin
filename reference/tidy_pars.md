@@ -41,9 +41,11 @@ tidy_pars(samples, vars = NULL, dims = NULL, labels = NULL)
 
 ## Value
 
-A tibble with columns `chain`, `iteration`, `sample`, `parameter` (a
-factor, with levels in the order of the samples), index columns for
-array parameters, `group` for grouped parameters, and `value`.
+A tibble with columns `chain`, `iteration` (for a fit; see
+[`run_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/run_parameter_sets.md)
+for when its output has them), `sample`, `parameter` (a factor, with
+levels in the order of the samples), index columns for array parameters,
+`group` for grouped parameters, and `value`.
 
 ## Details
 

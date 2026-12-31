@@ -15,7 +15,7 @@ parameter name and a group column."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyodin</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,8 @@ become factors. Use the name <code>group</code> to label parameter groups.</p></
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with columns <code>chain</code>, <code>iteration</code>, <code>sample</code>,
+    <p>A tibble with columns <code>chain</code>, <code>iteration</code> (for a fit; see
+<code><a href="run_parameter_sets.html">run_parameter_sets()</a></code> for when its output has them), <code>sample</code>,
 <code>parameter</code> (a factor, with levels in the order of the samples),
 index columns for array parameters, <code>group</code> for
 grouped parameters, and <code>value</code>.</p>

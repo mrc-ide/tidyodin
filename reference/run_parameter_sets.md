@@ -56,7 +56,8 @@ run_parameter_sets(
     parameters: `.chain`, `.iteration` and `.draw`, as produced by
     [`posterior::as_draws_df()`](https://mc-stan.org/posterior/reference/draws_df.html),
     or `chain`, `iteration` and `sample`, as used in this package. The
-    chain column is used to keep chains
+    chain column is used to keep chains, if the draws are ordered by
+    chain with the same number in each
 
   - a list of parameter lists; without a `packer`, elements that are the
     same in every set are treated as fixed
@@ -97,7 +98,8 @@ run_parameter_sets(
 - n_samples:
 
   Optional number of parameter sets to select at random from `pars`. If
-  given, the result has a single chain.
+  given, the result has a single chain, and the tidied output identifies
+  runs by `sample` alone.
 
 - time_start:
 
@@ -142,6 +144,12 @@ attribute, so
 and
 [`continue_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/continue_parameter_sets.md)
 need no further information.
+
+Chains only mean something when the parameter sets came from a fit. For
+other parameter sets (a list, a matrix, or a data frame without a chain
+column) the result has a single chain, and the tidied output identifies
+each run by `sample` alone, without the `chain` and `iteration` columns
+that it has for a fit.
 
 ## Details
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidyodin</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,19 +130,19 @@ with its value of <code>beta</code>:</p>
 <code class="sourceCode R"><span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="fu"><a href="../reference/tidy_pars.html">tidy_pars</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>, <span class="va">sample</span>, beta <span class="op">=</span> <span class="va">value</span><span class="op">)</span></span>
 <span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu"><a href="../reference/tidy_trajectories.html">tidy_trajectories</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>, <span class="va">beta</span>, by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span>
 <span><span class="va">traj</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2,424 × 7</span></span></span>
-<span><span class="co">#&gt;    chain iteration sample  time variable  value  beta</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     1         1      1     0 S        990     0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     1         1      1     0 I         10     0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     1         1      1     0 R          0     0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     1         1      1     1 S        988.    0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     1         1      1     1 I         10.5   0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     1         1      1     1 R          1.02  0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     1         1      1     2 S        987.    0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     1         1      1     2 I         11.0   0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     1         1      1     2 R          2.10  0.15</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     1         1      1     3 S        985.    0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2,424 × 5</span></span></span>
+<span><span class="co">#&gt;    sample  time variable  value  beta</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>      1     0 S        990     0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>      1     0 I         10     0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>      1     0 R          0     0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>      1     1 S        988.    0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>      1     1 I         10.5   0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>      1     1 R          1.02  0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>      1     2 S        987.    0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>      1     2 I         11.0   0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>      1     2 R          2.10  0.15</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>      1     3 S        985.    0.15</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2,414 more rows</span></span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">traj</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">beta</span>, group <span class="op">=</span> <span class="va">beta</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -174,19 +174,19 @@ instead, with one column per parameter.
 <span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu"><a href="../reference/tidy_trajectories.html">tidy_trajectories</a></span><span class="op">(</span><span class="va">res</span>, vars <span class="op">=</span> <span class="st">"I"</span><span class="op">)</span>, <span class="va">pars_wide</span>,</span>
 <span>                         by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span>
 <span><span class="va">traj</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1,212 × 8</span></span></span>
-<span><span class="co">#&gt;    chain iteration sample  time variable value  beta gamma</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     1         1      1     0 I         10     0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     1         1      1     1 I         11.0   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     1         1      1     2 I         12.2   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     1         1      1     3 I         13.4   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     1         1      1     4 I         14.7   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     1         1      1     5 I         16.2   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     1         1      1     6 I         17.8   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     1         1      1     7 I         19.6   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     1         1      1     8 I         21.5   0.2   0.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     1         1      1     9 I         23.6   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1,212 × 6</span></span></span>
+<span><span class="co">#&gt;    sample  time variable value  beta gamma</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>      1     0 I         10     0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>      1     1 I         11.0   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>      1     2 I         12.2   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>      1     3 I         13.4   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>      1     4 I         14.7   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>      1     5 I         16.2   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>      1     6 I         17.8   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>      1     7 I         19.6   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>      1     8 I         21.5   0.2   0.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>      1     9 I         23.6   0.2   0.1</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1,202 more rows</span></span></span></code></pre></div>
 <p>If there are only a few values of each parameter, colour and faceting
 can be used to distinguish the parameter combinations.</p>
@@ -313,19 +313,19 @@ of realisations to run for each parameter set:</p>
 <span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu"><a href="../reference/tidy_trajectories.html">tidy_trajectories</a></span><span class="op">(</span><span class="va">res</span>, vars <span class="op">=</span> <span class="st">"I"</span><span class="op">)</span>, <span class="va">beta</span>,</span>
 <span>                         by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span>
 <span><span class="va">traj</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30,300 × 8</span></span></span>
-<span><span class="co">#&gt;    chain iteration sample particle  time variable value  beta</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     1         1      1        1     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     1         1      1        2     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     1         1      1        3     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     1         1      1        4     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     1         1      1        5     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     1         1      1        6     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     1         1      1        7     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     1         1      1        8     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     1         1      1        9     0 I           10   0.2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     1         1      1       10     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30,300 × 6</span></span></span>
+<span><span class="co">#&gt;    sample particle  time variable value  beta</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>      1        1     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>      1        2     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>      1        3     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>      1        4     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>      1        5     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>      1        6     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>      1        7     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>      1        8     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>      1        9     0 I           10   0.2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>      1       10     0 I           10   0.2</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 30,290 more rows</span></span></span></code></pre></div>
 <p>There is now a <code>particle</code> column, with 100 realisations
 for each value of <code>beta</code>:</p>
@@ -380,11 +380,10 @@ the trajectories and the final state of each sample:</p>
 <span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mrc-ide.github.io/monty/reference/monty_sample.html" class="external-link">monty_sample</a></span><span class="op">(</span><span class="va">likelihood</span> <span class="op">+</span> <span class="va">prior</span>, <span class="va">sampler</span>, <span class="fl">3000</span>,</span>
 <span>                        initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.45</span><span class="op">)</span>, n_chains <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 🎄 Sampling [<span style="color: #FFAF00;">▁</span>▁▁] <span style="color: #00BB00;">■                               </span> |   0% ETA:  1m</span></span>
-<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #FFAF00;">▃</span>▁▁] <span style="color: #00BB00;">■■■■■                           </span> |  13% ETA: 13s</span></span>
-<span><span class="co">#&gt; 🎄 Sampling [<span style="color: #00BB00;">█</span><span style="color: #FFAF00;">▁</span>▁] <span style="color: #00BB00;">■■■■■■■■■■■                     </span> |  35% ETA:  9s</span></span>
-<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #00BB00;">█</span><span style="color: #FFAF00;">▆</span>▁] <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■              </span> |  58% ETA:  6s</span></span>
-<span><span class="co">#&gt; 🎄 Sampling [<span style="color: #00BB00;">██</span><span style="color: #FFAF00;">▃</span>] <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■       </span> |  80% ETA:  3s</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Sampled 9000 steps across 3 chains in 13.5s</span></span>
+<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #FFAF00;">▂</span>▁▁] <span style="color: #00BB00;">■■■                             </span> |   8% ETA:  9s</span></span>
+<span><span class="co">#&gt; 🎄 Sampling [<span style="color: #00BB00;">█</span><span style="color: #FFAF00;">▁</span>▁] <span style="color: #00BB00;">■■■■■■■■■■■■                    </span> |  38% ETA:  6s</span></span>
+<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #00BB00;">██</span><span style="color: #FFAF00;">▁</span>] <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■          </span> |  71% ETA:  3s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Sampled 9000 steps across 3 chains in 9.3s</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mrc-ide.github.io/monty/reference/monty_samples_thin.html" class="external-link">monty_samples_thin</a></span><span class="op">(</span><span class="va">samples</span>, burnin <span class="op">=</span> <span class="fl">1000</span>, thinning_factor <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span></span>

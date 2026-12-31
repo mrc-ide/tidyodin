@@ -87,7 +87,8 @@ continue_parameter_sets(
 - n_samples:
 
   Optional number of parameter sets to select at random from `pars`. If
-  given, the result has a single chain.
+  given, the result has a single chain, and the tidied output identifies
+  runs by `sample` alone.
 
 - state, time:
 

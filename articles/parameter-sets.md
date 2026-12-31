@@ -82,19 +82,19 @@ label each trajectory with its value of `beta`:
 beta <- dplyr::select(tidy_pars(res), sample, beta = value)
 traj <- dplyr::left_join(tidy_trajectories(res), beta, by = "sample")
 traj
-#> # A tibble: 2,424 × 7
-#>    chain iteration sample  time variable  value  beta
-#>    <int>     <int>  <int> <int> <fct>     <dbl> <dbl>
-#>  1     1         1      1     0 S        990     0.15
-#>  2     1         1      1     0 I         10     0.15
-#>  3     1         1      1     0 R          0     0.15
-#>  4     1         1      1     1 S        988.    0.15
-#>  5     1         1      1     1 I         10.5   0.15
-#>  6     1         1      1     1 R          1.02  0.15
-#>  7     1         1      1     2 S        987.    0.15
-#>  8     1         1      1     2 I         11.0   0.15
-#>  9     1         1      1     2 R          2.10  0.15
-#> 10     1         1      1     3 S        985.    0.15
+#> # A tibble: 2,424 × 5
+#>    sample  time variable  value  beta
+#>     <int> <int> <fct>     <dbl> <dbl>
+#>  1      1     0 S        990     0.15
+#>  2      1     0 I         10     0.15
+#>  3      1     0 R          0     0.15
+#>  4      1     1 S        988.    0.15
+#>  5      1     1 I         10.5   0.15
+#>  6      1     1 R          1.02  0.15
+#>  7      1     2 S        987.    0.15
+#>  8      1     2 I         11.0   0.15
+#>  9      1     2 R          2.10  0.15
+#> 10      1     3 S        985.    0.15
 #> # ℹ 2,414 more rows
 
 ggplot(traj, aes(time, value, colour = beta, group = beta)) +
@@ -134,19 +134,19 @@ pars_wide <- dplyr::select(as.data.frame(posterior::as_draws_df(res)),
 traj <- dplyr::left_join(tidy_trajectories(res, vars = "I"), pars_wide,
                          by = "sample")
 traj
-#> # A tibble: 1,212 × 8
-#>    chain iteration sample  time variable value  beta gamma
-#>    <int>     <int>  <int> <int> <fct>    <dbl> <dbl> <dbl>
-#>  1     1         1      1     0 I         10     0.2   0.1
-#>  2     1         1      1     1 I         11.0   0.2   0.1
-#>  3     1         1      1     2 I         12.2   0.2   0.1
-#>  4     1         1      1     3 I         13.4   0.2   0.1
-#>  5     1         1      1     4 I         14.7   0.2   0.1
-#>  6     1         1      1     5 I         16.2   0.2   0.1
-#>  7     1         1      1     6 I         17.8   0.2   0.1
-#>  8     1         1      1     7 I         19.6   0.2   0.1
-#>  9     1         1      1     8 I         21.5   0.2   0.1
-#> 10     1         1      1     9 I         23.6   0.2   0.1
+#> # A tibble: 1,212 × 6
+#>    sample  time variable value  beta gamma
+#>     <int> <int> <fct>    <dbl> <dbl> <dbl>
+#>  1      1     0 I         10     0.2   0.1
+#>  2      1     1 I         11.0   0.2   0.1
+#>  3      1     2 I         12.2   0.2   0.1
+#>  4      1     3 I         13.4   0.2   0.1
+#>  5      1     4 I         14.7   0.2   0.1
+#>  6      1     5 I         16.2   0.2   0.1
+#>  7      1     6 I         17.8   0.2   0.1
+#>  8      1     7 I         19.6   0.2   0.1
+#>  9      1     8 I         21.5   0.2   0.1
+#> 10      1     9 I         23.6   0.2   0.1
 #> # ℹ 1,202 more rows
 ```
 
@@ -297,19 +297,19 @@ beta <- dplyr::select(tidy_pars(res), sample, beta = value)
 traj <- dplyr::left_join(tidy_trajectories(res, vars = "I"), beta,
                          by = "sample")
 traj
-#> # A tibble: 30,300 × 8
-#>    chain iteration sample particle  time variable value  beta
-#>    <int>     <int>  <int>    <int> <int> <fct>    <dbl> <dbl>
-#>  1     1         1      1        1     0 I           10   0.2
-#>  2     1         1      1        2     0 I           10   0.2
-#>  3     1         1      1        3     0 I           10   0.2
-#>  4     1         1      1        4     0 I           10   0.2
-#>  5     1         1      1        5     0 I           10   0.2
-#>  6     1         1      1        6     0 I           10   0.2
-#>  7     1         1      1        7     0 I           10   0.2
-#>  8     1         1      1        8     0 I           10   0.2
-#>  9     1         1      1        9     0 I           10   0.2
-#> 10     1         1      1       10     0 I           10   0.2
+#> # A tibble: 30,300 × 6
+#>    sample particle  time variable value  beta
+#>     <int>    <int> <int> <fct>    <dbl> <dbl>
+#>  1      1        1     0 I           10   0.2
+#>  2      1        2     0 I           10   0.2
+#>  3      1        3     0 I           10   0.2
+#>  4      1        4     0 I           10   0.2
+#>  5      1        5     0 I           10   0.2
+#>  6      1        6     0 I           10   0.2
+#>  7      1        7     0 I           10   0.2
+#>  8      1        8     0 I           10   0.2
+#>  9      1        9     0 I           10   0.2
+#> 10      1       10     0 I           10   0.2
 #> # ℹ 30,290 more rows
 ```
 
@@ -376,11 +376,10 @@ sampler <- monty_sampler_random_walk(vcv)
 samples <- monty_sample(likelihood + prior, sampler, 3000,
                         initial = c(0.7, 0.45), n_chains = 3)
 #> 🎄 Sampling [▁▁▁] ■                                |   0% ETA:  1m
-#> 🌲 Sampling [▃▁▁] ■■■■■                            |  13% ETA: 13s
-#> 🎄 Sampling [█▁▁] ■■■■■■■■■■■                      |  35% ETA:  9s
-#> 🌲 Sampling [█▆▁] ■■■■■■■■■■■■■■■■■■               |  58% ETA:  6s
-#> 🎄 Sampling [██▃] ■■■■■■■■■■■■■■■■■■■■■■■■■        |  80% ETA:  3s
-#> ✔ Sampled 9000 steps across 3 chains in 13.5s
+#> 🌲 Sampling [▂▁▁] ■■■                              |   8% ETA:  9s
+#> 🎄 Sampling [█▁▁] ■■■■■■■■■■■■                     |  38% ETA:  6s
+#> 🌲 Sampling [██▁] ■■■■■■■■■■■■■■■■■■■■■■           |  71% ETA:  3s
+#> ✔ Sampled 9000 steps across 3 chains in 9.3s
 #> 
 samples <- monty_samples_thin(samples, burnin = 1000, thinning_factor = 5)
 

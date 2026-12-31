@@ -19,7 +19,7 @@ carry on from the end of a fit or of a previous run."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidyodin</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,8 @@ column per parameter. Columns identifying the sample are not
 treated as parameters: <code>.chain</code>, <code>.iteration</code> and <code>.draw</code>, as
 produced by <code><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">posterior::as_draws_df()</a></code>, or <code>chain</code>, <code>iteration</code>
 and <code>sample</code>, as used in this package. The chain column is used to
-keep chains</p></li>
+keep chains, if the draws are ordered by chain with the same
+number in each</p></li>
 <li><p>a list of parameter lists; without a <code>packer</code>, elements that are
 the same in every set are treated as fixed</p></li>
 <li><p>a matrix with one column per parameter set (requires <code>packer</code>)</p></li>
@@ -138,7 +139,8 @@ a filter or unfilter.</p></dd>
 
 <dt id="arg-n-samples">n_samples<a class="anchor" aria-label="anchor" href="#arg-n-samples"></a></dt>
 <dd><p>Optional number of parameter sets to select at random
-from <code>pars</code>. If given, the result has a single chain.</p></dd>
+from <code>pars</code>. If given, the result has a single chain, and the tidied
+output identifies runs by <code>sample</code> alone.</p></dd>
 
 
 <dt id="arg-time-start">time_start<a class="anchor" aria-label="anchor" href="#arg-time-start"></a></dt>
@@ -173,6 +175,11 @@ without the time dimension</p></li>
 </ul><p>Everything needed to tidy the result or continue the run is stored
 as an attribute, so <code><a href="tidy_trajectories.html">tidy_trajectories()</a></code> and
 <code><a href="continue_parameter_sets.html">continue_parameter_sets()</a></code> need no further information.</p>
+<p>Chains only mean something when the parameter sets came from a fit.
+For other parameter sets (a list, a matrix, or a data frame without
+a chain column) the result has a single chain, and the tidied
+output identifies each run by <code>sample</code> alone, without the <code>chain</code>
+and <code>iteration</code> columns that it has for a fit.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

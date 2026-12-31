@@ -95,9 +95,11 @@ tidy_snapshots(
 
 ## Value
 
-A tibble with columns `chain`, `iteration`, `sample`, `group` and
-`particle` (where present), `time` (except for `tidy_state()`),
-`variable`, one column per array dimension and `value`.
+A tibble with columns `chain` and `iteration` (for a fit; see
+[`run_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/run_parameter_sets.md)
+for when its output has them), `sample`, `group` and `particle` (where
+present), `time` (except for `tidy_state()`), `variable`, one column per
+array dimension and `value`.
 
 ## Details
 
