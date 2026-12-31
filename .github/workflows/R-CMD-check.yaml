@@ -13,6 +13,11 @@ jobs:
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
 
+    # R-devel is allowed to fail: it breaks for reasons outside this
+    # package (currently https://github.com/r-lib/pkgload/issues/348,
+    # which stops odin2 loading the models it compiles)
+    continue-on-error: ${{ matrix.config.r == 'devel' }}
+
     strategy:
       fail-fast: false
       matrix:
