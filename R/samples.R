@@ -18,13 +18,15 @@
 #'
 #' @inheritParams tidy_simulation
 #'
-#' @return A tibble with columns `chain`, `iteration`, `sample`,
+#' @return A tibble with columns `chain`, `iteration` (for a fit; see
+#'   [run_parameter_sets()] for when its output has them), `sample`,
 #'   `parameter` (a factor, with levels in the order of the samples),
 #'   index columns for array parameters, `group` for
 #'   grouped parameters, and `value`.
 #'
 #' @export
 tidy_pars <- function(samples, vars = NULL, dims = NULL, labels = NULL) {
+  chains <- has_chains(samples)
   samples <- check_samples(samples)
   x <- samples$pars
   n <- dim(x)
@@ -32,7 +34,7 @@ tidy_pars <- function(samples, vars = NULL, dims = NULL, labels = NULL) {
   melt_state(x, rownames(samples$pars),
              list(sample = seq_len(n[[2]] * n[[3]])),
              vars = vars, dims = dims, labels = labels,
-             name_col = "parameter", n_samples = n[[2]])
+             name_col = "parameter", n_samples = if (chains) n[[2]])
 }
 
 
@@ -40,19 +42,25 @@ tidy_pars <- function(samples, vars = NULL, dims = NULL, labels = NULL) {
 #'
 #' @inheritParams tidy_pars
 #'
-#' @return A tibble with columns `chain`, `iteration`, `sample` and
+#' @return A tibble with columns `chain`, `iteration` (for a fit; see
+#'   [run_parameter_sets()] for when its output has them), `sample` and
 #'   `density`, which can be joined to the output of the other `tidy_`
 #'   functions by `sample`.
 #'
 #' @export
 tidy_density <- function(samples) {
+  chains <- has_chains(samples)
   samples <- check_samples(samples)
   n <- dim(samples$density)
-  tibble::tibble(
+  ret <- tibble::tibble(
     chain = rep(seq_len(n[[2]]), each = n[[1]]),
     iteration = rep(seq_len(n[[1]]), times = n[[2]]),
     sample = seq_len(n[[1]] * n[[2]]),
     density = as.vector(samples$density))
+  if (!chains) {
+    ret <- ret[c("sample", "density")]
+  }
+  ret
 }
 
 
@@ -98,7 +106,8 @@ tidy_density <- function(samples) {
 #'
 #' @inheritParams tidy_simulation
 #'
-#' @return A tibble with columns `chain`, `iteration`, `sample`,
+#' @return A tibble with columns `chain` and `iteration` (for a fit;
+#'   see [run_parameter_sets()] for when its output has them), `sample`,
 #'   `group` and `particle` (where present), `time` (except for
 #'   `tidy_state()`), `variable`, one column per array dimension and
 #'   `value`.
@@ -205,7 +214,15 @@ tidy_observation <- function(samples, what, obj, times, save_trajectories,
   trailing$sample <- draws
 
   melt_state(x, names, trailing, vars = vars, dims = dims, labels = labels,
-             n_samples = n[[1]], call = call)
+             n_samples = if (has_chains(meta = meta)) n[[1]], call = call)
+}
+
+
+## Whether samples have chains worth reporting: always for a fit, and
+## for the output of run_parameter_sets() only if its parameter sets
+## came from a fit.
+has_chains <- function(samples = NULL, meta = attr(samples, "tidyodin")) {
+  is.null(meta) || !isFALSE(meta$chains)
 }
 
 

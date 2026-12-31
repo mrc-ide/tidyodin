@@ -4,12 +4,12 @@
 ## Fill an array with its own linear index, so that each value says
 ## where it came from, then check that every row of the tidy output
 ## carries the columns that match its value.
-check_melt <- function(shape, trailing, vars = NULL) {
+check_melt <- function(shape, trailing, vars = NULL, chains = TRUE) {
   packer <- monty::monty_packer(array = shape)
   names <- packer$names()
   size <- c(length(names), lengths(trailing, use.names = FALSE))
   x <- array(seq_len(prod(size)), size)
-  n_samples <- if (is.null(trailing$sample)) NULL else 3
+  n_samples <- if (is.null(trailing$sample) || !chains) NULL else 3
   res <- melt_state(x, names, trailing, vars = vars, n_samples = n_samples)
 
   ## Position on the first dimension, from the variable and its indices
@@ -32,9 +32,11 @@ check_melt <- function(shape, trailing, vars = NULL) {
   }
   expect_equal(res$value, expected)
 
-  if (!is.null(trailing$sample)) {
+  if (!is.null(trailing$sample) && chains) {
     expect_equal(res$sample, (res$chain - 1L) * n_samples + res$iteration)
     expect_true(all(res$iteration >= 1 & res$iteration <= n_samples))
+  } else {
+    expect_false(any(c("chain", "iteration") %in% names(res)))
   }
   kept <- vars %||% names(shape)
   expect_setequal(as.character(res$variable), kept)
@@ -68,6 +70,9 @@ test_that("every value lands on the row that describes it", {
   check_melt(shapes$cube, trailings$everything, vars = "k")
   check_melt(shapes$matrix, trailings$both, vars = c("v", "m"))
   check_melt(shapes$vector, trailings$samples, vars = "a")
+  ## samples without chains, as from run_parameter_sets() on plain sets
+  check_melt(shapes$matrix, trailings$samples, chains = FALSE)
+  check_melt(shapes$cube, trailings$everything, chains = FALSE)
 })
 
 

@@ -11,7 +11,8 @@ tidy_density(samples)
 or \code{\link[=run_parameter_sets]{run_parameter_sets()}}.}
 }
 \value{
-A tibble with columns \code{chain}, \code{iteration}, \code{sample} and
+A tibble with columns \code{chain}, \code{iteration} (for a fit; see
+\code{\link[=run_parameter_sets]{run_parameter_sets()}} for when its output has them), \code{sample} and
 \code{density}, which can be joined to the output of the other \code{tidy_}
 functions by \code{sample}.
 }

@@ -36,7 +36,8 @@ column per parameter. Columns identifying the sample are not
 treated as parameters: \code{.chain}, \code{.iteration} and \code{.draw}, as
 produced by \code{\link[posterior:draws_df]{posterior::as_draws_df()}}, or \code{chain}, \code{iteration}
 and \code{sample}, as used in this package. The chain column is used to
-keep chains
+keep chains, if the draws are ordered by chain with the same
+number in each
 \item a list of parameter lists; without a \code{packer}, elements that are
 the same in every set are treated as fixed
 \item a matrix with one column per parameter set (requires \code{packer})
@@ -64,7 +65,8 @@ deterministic. By default \code{FALSE}, or as the fit if \code{generator} is
 a filter or unfilter.}
 
 \item{n_samples}{Optional number of parameter sets to select at random
-from \code{pars}. If given, the result has a single chain.}
+from \code{pars}. If given, the result has a single chain, and the tidied
+output identifies runs by \code{sample} alone.}
 
 \item{time_start}{The time at which the model starts. By default
 0, or as the fit if \code{generator} is a filter or unfilter.}
@@ -93,6 +95,12 @@ without the time dimension
 Everything needed to tidy the result or continue the run is stored
 as an attribute, so \code{\link[=tidy_trajectories]{tidy_trajectories()}} and
 \code{\link[=continue_parameter_sets]{continue_parameter_sets()}} need no further information.
+
+Chains only mean something when the parameter sets came from a fit.
+For other parameter sets (a list, a matrix, or a data frame without
+a chain column) the result has a single chain, and the tidied
+output identifies each run by \code{sample} alone, without the \code{chain}
+and \code{iteration} columns that it has for a fit.
 }
 \description{
 Simulate an odin2 model from its initial conditions, once for each of
