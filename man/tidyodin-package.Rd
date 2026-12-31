@@ -4,9 +4,9 @@
 \name{tidyodin-package}
 \alias{tidyodin}
 \alias{tidyodin-package}
-\title{tidyodin: Tidy Output from 'odin2', 'dust2' and 'monty'}
+\title{tidyodin: Tidy Output from 'odin', 'odin2', 'dust2' and 'monty'}
 \description{
-Converts the arrays produced by 'dust2' simulations and particle filters, and the samples produced by 'monty', into long-format tibbles ready for plotting with 'ggplot2'. Also runs an 'odin2' model over many parameter sets, returning an object with the same structure as a set of 'monty' samples.
+Converts the arrays produced by 'dust2' simulations and particle filters, and the samples produced by 'monty', into long-format tibbles ready for plotting with 'ggplot2'. Also runs an 'odin2' model over many parameter sets, returning an object with the same structure as a set of 'monty' samples. Models written for the original 'odin' package are supported too.
 }
 \seealso{
 Useful links:

@@ -192,6 +192,48 @@ ggplot(fit, aes(time, value)) +
   labs(y = "incidence")
 ```
 
+## Models written for odin (v1)
+
+Models written for the original `odin` package work too. Their output
+already records the times and the variable names, so `tidy_simulation()`
+needs only the output and the model. Variables made with `output()` are
+included alongside the state.
+
+```{r odin1, eval = requireNamespace("odin", quietly = TRUE)}
+sir_v1 <- odin::odin({
+  deriv(S) <- -beta * S * I / N
+  deriv(I) <- beta * S * I / N - gamma * I
+  deriv(R) <- gamma * I
+  initial(S) <- N - 1
+  initial(I) <- 1
+  initial(R) <- 0
+  output(prevalence) <- I / N
+  N <- user(1000)
+  beta <- user(0.4)
+  gamma <- user(0.1)
+}, verbose = FALSE)
+
+mod <- sir_v1$new()
+tidy_simulation(mod$run(0:60), mod)
+```
+
+`run_parameter_sets()` and `continue_parameter_sets()` take an odin (v1)
+generator in place of an odin2 one, and return the same structure, so
+everything in `vignette("parameter-sets")` applies. For a discrete-time
+odin (v1) model, `n_particles` runs replicates.
+
+```{r odin1-sets, eval = requireNamespace("odin", quietly = TRUE)}
+scenarios <- run_parameter_sets(sir_v1, data.frame(beta = c(0.2, 0.3, 0.4)),
+                                0:60)
+beta <- dplyr::select(tidy_pars(scenarios), sample, beta = value)
+traj <- dplyr::left_join(tidy_trajectories(scenarios, vars = "prevalence"),
+                         beta, by = "sample")
+ggplot(traj, aes(time, value, colour = factor(beta))) +
+  geom_line() +
+  scale_colour_met_d("Hokusai2") +
+  labs(y = "Prevalence", colour = "beta")
+```
+
 ## Next steps
 
 `vignette("parameter-sets")` shows how to run a model over many parameter
