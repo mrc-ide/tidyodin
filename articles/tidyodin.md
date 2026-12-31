@@ -196,10 +196,10 @@ sampler <- monty_sampler_random_walk(vcv)
 samples <- monty_sample(likelihood + prior, sampler, 3000,
                         initial = c(0.7, 0.45), n_chains = 3)
 #> 🎄 Sampling [▁▁▁] ■                                |   0% ETA:  1m
-#> 🌲 Sampling [▂▁▁] ■■■                              |   8% ETA:  9s
-#> 🎄 Sampling [█▂▁] ■■■■■■■■■■■■■                    |  40% ETA:  6s
-#> 🌲 Sampling [██▂] ■■■■■■■■■■■■■■■■■■■■■■■          |  73% ETA:  3s
-#> ✔ Sampled 9000 steps across 3 chains in 9.2s
+#> 🌲 Sampling [▃▁▁] ■■■■■                            |  12% ETA:  8s
+#> 🎄 Sampling [█▃▁] ■■■■■■■■■■■■■■                   |  45% ETA:  5s
+#> 🌲 Sampling [██▃] ■■■■■■■■■■■■■■■■■■■■■■■■         |  78% ETA:  2s
+#> ✔ Sampled 9000 steps across 3 chains in 9s
 #> 
 samples <- monty_samples_thin(samples, burnin = 1000, thinning_factor = 5)
 ```
@@ -264,6 +264,71 @@ ggplot(fit, aes(time, value)) +
 ```
 
 ![](tidyodin_files/figure-html/unnamed-chunk-10-1.png)
+
+## Models written for odin (v1)
+
+Models written for the original `odin` package work too. Their output
+already records the times and the variable names, so
+[`tidy_simulation()`](https://mrc-ide.github.io/tidyodin/reference/tidy_simulation.md)
+needs only the output and the model. Variables made with `output()` are
+included alongside the state.
+
+``` r
+
+sir_v1 <- odin::odin({
+  deriv(S) <- -beta * S * I / N
+  deriv(I) <- beta * S * I / N - gamma * I
+  deriv(R) <- gamma * I
+  initial(S) <- N - 1
+  initial(I) <- 1
+  initial(R) <- 0
+  output(prevalence) <- I / N
+  N <- user(1000)
+  beta <- user(0.4)
+  gamma <- user(0.1)
+}, verbose = FALSE)
+
+mod <- sir_v1$new()
+tidy_simulation(mod$run(0:60), mod)
+#> # A tibble: 244 × 3
+#>     time variable       value
+#>    <dbl> <fct>          <dbl>
+#>  1     0 S          999      
+#>  2     0 I            1      
+#>  3     0 R            0      
+#>  4     0 prevalence   0.001  
+#>  5     1 S          999.     
+#>  6     1 I            1.35   
+#>  7     1 R            0.117  
+#>  8     1 prevalence   0.00135
+#>  9     2 S          998.     
+#> 10     2 I            1.82   
+#> # ℹ 234 more rows
+```
+
+[`run_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/run_parameter_sets.md)
+and
+[`continue_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/continue_parameter_sets.md)
+take an odin (v1) generator in place of an odin2 one, and return the
+same structure, so everything in
+[`vignette("parameter-sets")`](https://mrc-ide.github.io/tidyodin/articles/parameter-sets.md)
+applies. For a discrete-time odin (v1) model, `n_particles` runs
+replicates.
+
+``` r
+
+scenarios <- run_parameter_sets(sir_v1, data.frame(beta = c(0.2, 0.3, 0.4)),
+                                0:60)
+beta <- dplyr::select(tidy_pars(scenarios), sample, beta = value)
+traj <- dplyr::left_join(tidy_trajectories(scenarios, vars = "prevalence"),
+                         beta, by = "sample")
+ggplot(traj, aes(time, value, colour = factor(beta))) +
+  geom_line() +
+  scale_colour_met_d("Hokusai2") +
+  labs(y = "Prevalence", colour = "beta")
+```
+
+![](tidyodin_files/figure-html/odin1-sets-1.png)
 
 ## Next steps
 

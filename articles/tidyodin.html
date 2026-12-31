@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidyodin</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -233,10 +233,10 @@ mix:</p>
 <span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mrc-ide.github.io/monty/reference/monty_sample.html" class="external-link">monty_sample</a></span><span class="op">(</span><span class="va">likelihood</span> <span class="op">+</span> <span class="va">prior</span>, <span class="va">sampler</span>, <span class="fl">3000</span>,</span>
 <span>                        initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.45</span><span class="op">)</span>, n_chains <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 🎄 Sampling [<span style="color: #FFAF00;">▁</span>▁▁] <span style="color: #00BB00;">■                               </span> |   0% ETA:  1m</span></span>
-<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #FFAF00;">▂</span>▁▁] <span style="color: #00BB00;">■■■                             </span> |   8% ETA:  9s</span></span>
-<span><span class="co">#&gt; 🎄 Sampling [<span style="color: #00BB00;">█</span><span style="color: #FFAF00;">▂</span>▁] <span style="color: #00BB00;">■■■■■■■■■■■■■                   </span> |  40% ETA:  6s</span></span>
-<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #00BB00;">██</span><span style="color: #FFAF00;">▂</span>] <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■         </span> |  73% ETA:  3s</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Sampled 9000 steps across 3 chains in 9.2s</span></span>
+<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #FFAF00;">▃</span>▁▁] <span style="color: #00BB00;">■■■■■                           </span> |  12% ETA:  8s</span></span>
+<span><span class="co">#&gt; 🎄 Sampling [<span style="color: #00BB00;">█</span><span style="color: #FFAF00;">▃</span>▁] <span style="color: #00BB00;">■■■■■■■■■■■■■■                  </span> |  45% ETA:  5s</span></span>
+<span><span class="co">#&gt; 🌲 Sampling [<span style="color: #00BB00;">██</span><span style="color: #FFAF00;">▃</span>] <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■        </span> |  78% ETA:  2s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Sampled 9000 steps across 3 chains in 9s</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mrc-ide.github.io/monty/reference/monty_samples_thin.html" class="external-link">monty_samples_thin</a></span><span class="op">(</span><span class="va">samples</span>, burnin <span class="op">=</span> <span class="fl">1000</span>, thinning_factor <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <p>Parameters, with chain and iteration recorded for trace plots:</p>
@@ -290,6 +290,61 @@ record the names of the state variables or the times:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">cases</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"incidence"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="tidyodin_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="672"></p>
+</div>
+<div class="section level2">
+<h2 id="models-written-for-odin-v1">Models written for odin (v1)<a class="anchor" aria-label="anchor" href="#models-written-for-odin-v1"></a>
+</h2>
+<p>Models written for the original <code>odin</code> package work too.
+Their output already records the times and the variable names, so
+<code><a href="../reference/tidy_simulation.html">tidy_simulation()</a></code> needs only the output and the model.
+Variables made with <code>output()</code> are included alongside the
+state.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sir_v1</span> <span class="op">&lt;-</span> <span class="fu">odin</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/odin/man/odin.html" class="external-link">odin</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/deriv.html" class="external-link">deriv</a></span><span class="op">(</span><span class="va">S</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">beta</span> <span class="op">*</span> <span class="va">S</span> <span class="op">*</span> <span class="va">I</span> <span class="op">/</span> <span class="va">N</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/deriv.html" class="external-link">deriv</a></span><span class="op">(</span><span class="va">I</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">S</span> <span class="op">*</span> <span class="va">I</span> <span class="op">/</span> <span class="va">N</span> <span class="op">-</span> <span class="va">gamma</span> <span class="op">*</span> <span class="va">I</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/deriv.html" class="external-link">deriv</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">gamma</span> <span class="op">*</span> <span class="va">I</span></span>
+<span>  <span class="fu">initial</span><span class="op">(</span><span class="va">S</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">N</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span>  <span class="fu">initial</span><span class="op">(</span><span class="va">I</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span>  <span class="fu">initial</span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="fu">output</span><span class="op">(</span><span class="va">prevalence</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">I</span> <span class="op">/</span> <span class="va">N</span></span>
+<span>  <span class="va">N</span> <span class="op">&lt;-</span> <span class="fu">user</span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span></span>
+<span>  <span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu">user</span><span class="op">(</span><span class="fl">0.4</span><span class="op">)</span></span>
+<span>  <span class="va">gamma</span> <span class="op">&lt;-</span> <span class="fu">user</span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="op">}</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="va">sir_v1</span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/tidy_simulation.html">tidy_simulation</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="fu">run</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">60</span><span class="op">)</span>, <span class="va">mod</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 244 × 3</span></span></span>
+<span><span class="co">#&gt;     time variable       value</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     0 S          999      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     0 I            1      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     0 R            0      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     0 prevalence   0.001  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     1 S          999.     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     1 I            1.35   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     1 R            0.117  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     1 prevalence   0.001<span style="text-decoration: underline;">35</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     2 S          998.     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     2 I            1.82   </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 234 more rows</span></span></span></code></pre></div>
+<p><code><a href="../reference/run_parameter_sets.html">run_parameter_sets()</a></code> and
+<code><a href="../reference/continue_parameter_sets.html">continue_parameter_sets()</a></code> take an odin (v1) generator in
+place of an odin2 one, and return the same structure, so everything in
+<code><a href="../articles/parameter-sets.html">vignette("parameter-sets")</a></code> applies. For a discrete-time
+odin (v1) model, <code>n_particles</code> runs replicates.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_parameter_sets.html">run_parameter_sets</a></span><span class="op">(</span><span class="va">sir_v1</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                                <span class="fl">0</span><span class="op">:</span><span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="fu"><a href="../reference/tidy_pars.html">tidy_pars</a></span><span class="op">(</span><span class="va">scenarios</span><span class="op">)</span>, <span class="va">sample</span>, beta <span class="op">=</span> <span class="va">value</span><span class="op">)</span></span>
+<span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu"><a href="../reference/tidy_trajectories.html">tidy_trajectories</a></span><span class="op">(</span><span class="va">scenarios</span>, vars <span class="op">=</span> <span class="st">"prevalence"</span><span class="op">)</span>,</span>
+<span>                         <span class="va">beta</span>, by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">traj</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">beta</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/MetBrewer/man/scale_colour_met_d.html" class="external-link">scale_colour_met_d</a></span><span class="op">(</span><span class="st">"Hokusai2"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Prevalence"</span>, colour <span class="op">=</span> <span class="st">"beta"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="tidyodin_files/figure-html/odin1-sets-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>

@@ -5,7 +5,7 @@
 Output from running a dust2 system or particle filter
 
 - [`tidy_simulation()`](https://mrc-ide.github.io/tidyodin/reference/tidy_simulation.md)
-  : Tidy the output of a dust2 simulation
+  : Tidy the output of a dust2 or odin simulation
 - [`tidy_filter()`](https://mrc-ide.github.io/tidyodin/reference/tidy_filter.md)
   : Tidy the trajectories from a particle filter
 

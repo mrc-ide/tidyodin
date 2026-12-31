@@ -1,8 +1,8 @@
 # Run a model over many parameter sets
 
-Simulate an odin2 model from its initial conditions, once for each of a
-collection of parameter sets such as posterior draws or scenarios. The
-result has the same structure as the output of
+Simulate an odin2 or odin (v1) model from its initial conditions, once
+for each of a collection of parameter sets such as posterior draws or
+scenarios. The result has the same structure as the output of
 [`monty::monty_sample()`](https://mrc-ide.github.io/monty/reference/monty_sample.html),
 so it can be passed to
 [`tidy_trajectories()`](https://mrc-ide.github.io/tidyodin/reference/tidy_trajectories.md),
@@ -39,11 +39,12 @@ run_parameter_sets(
 - generator:
 
   An odin2 model generator, as returned by
-  [`odin2::odin()`](https://mrc-ide.github.io/odin2/reference/odin.html).
-  When rerunning a fitted model, pass the filter or unfilter used for
-  the fit instead: the model, its time step and start time, and whether
-  it is deterministic are then taken from the fit rather than given
-  again.
+  [`odin2::odin()`](https://mrc-ide.github.io/odin2/reference/odin.html),
+  or an odin (v1) generator, as returned by
+  [`odin::odin()`](https://rdrr.io/pkg/odin/man/odin.html). When
+  rerunning a fitted model, pass the filter or unfilter used for the fit
+  instead: the model, its time step and start time, and whether it is
+  deterministic are then taken from the fit rather than given again.
 
 - pars:
 
@@ -93,7 +94,8 @@ run_parameter_sets(
   Logical, indicating that a stochastic model should be run
   deterministically, replacing random draws with their expectations. Has
   no effect on ODE models, which are always deterministic. By default
-  `FALSE`, or as the fit if `generator` is a filter or unfilter.
+  `FALSE`, or as the fit if `generator` is a filter or unfilter. Not
+  available for odin (v1) models.
 
 - n_samples:
 
@@ -117,12 +119,17 @@ run_parameter_sets(
   to
   [`dust2::dust_system_create()`](https://mrc-ide.github.io/dust2/reference/dust_system_create.html).
   By default those of the fit if `generator` is a filter or unfilter,
-  and otherwise the model's defaults.
+  and otherwise the model's defaults. For an odin (v1) model, `dt` can't
+  be used, and `ode_control` is a list of extra arguments to the model's
+  `$run()` method, such as `list(method = "ode45")`.
 
 - seed, n_threads:
 
   Passed to
   [`dust2::dust_system_create()`](https://mrc-ide.github.io/dust2/reference/dust_system_create.html).
+  For an odin (v1) model, `seed` is passed to
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) and `n_threads` is
+  not used.
 
 ## Value
 
@@ -164,6 +171,16 @@ parameters that produced it.
 All parameter sets are run together in a single dust2 system, so every
 set must produce a model with the same state (for example, the same
 array sizes).
+
+A model written for the original odin package (odin v1) is run once per
+parameter set with `generator$new(user = pars)` and its `$run()` method,
+and the output is arranged exactly as for odin2, so the tidy functions
+work in the same way. Variables created with `output()` are saved in the
+trajectories (but are not part of the final state). Multiple particles
+need a discrete-time model, as they are produced with `$run()`'s
+`replicate` argument, and random numbers come from R, so use `seed` or
+[`set.seed()`](https://rdrr.io/r/base/Random.html) to make a run
+reproducible.
 
 To compare scenarios, call this once per scenario and combine the tidied
 results with `dplyr::bind_rows(..., .id = "scenario")`. For a

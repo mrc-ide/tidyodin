@@ -1,6 +1,7 @@
 # tidyodin
 
-Tidy output from [odin2](https://mrc-ide.github.io/odin2),
+Tidy output from [odin2](https://mrc-ide.github.io/odin2) (or
+[odin](https://mrc-ide.github.io/odin)),
 [dust2](https://mrc-ide.github.io/dust2) and
 [monty](https://mrc-ide.github.io/monty), ready for ggplot2.
 
@@ -24,6 +25,12 @@ the result unchanged:
 |----|----|
 | [`run_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/run_parameter_sets.md) | runs from the initial state, for posterior draws, a data frame of scenarios or a list, with optional `fixed` parameters, several particles per set, or a deterministic run |
 | [`continue_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/continue_parameter_sets.md) | carries on from the final state and time of a fit or a previous run |
+
+Models written for the original [odin](https://mrc-ide.github.io/odin)
+package (odin v1) work too: pass the model to
+[`tidy_simulation()`](https://mrc-ide.github.io/tidyodin/reference/tidy_simulation.md)
+with the output of its `$run()` method, or an odin generator to
+[`run_parameter_sets()`](https://mrc-ide.github.io/tidyodin/reference/run_parameter_sets.md).
 
 ## Installation
 

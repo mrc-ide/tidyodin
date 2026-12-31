@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tidy Output from odin2, dust2 and monty • tidyodin</title>
+<title>Tidy Output from odin, odin2, dust2 and monty • tidyodin</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Tidy Output from odin2, dust2 and monty">
-<meta name="description" content="Converts the arrays produced by dust2 simulations and particle filters, and the samples produced by monty, into long-format tibbles ready for plotting with ggplot2. Also runs an odin2 model over many parameter sets, returning an object with the same structure as a set of monty samples.">
-<meta property="og:description" content="Converts the arrays produced by dust2 simulations and particle filters, and the samples produced by monty, into long-format tibbles ready for plotting with ggplot2. Also runs an odin2 model over many parameter sets, returning an object with the same structure as a set of monty samples.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Tidy Output from odin, odin2, dust2 and monty">
+<meta name="description" content="Converts the arrays produced by dust2 simulations and particle filters, and the samples produced by monty, into long-format tibbles ready for plotting with ggplot2. Also runs an odin2 model over many parameter sets, returning an object with the same structure as a set of monty samples. Models written for the original odin package are supported too.">
+<meta property="og:description" content="Converts the arrays produced by dust2 simulations and particle filters, and the samples produced by monty, into long-format tibbles ready for plotting with ggplot2. Also runs an odin2 model over many parameter sets, returning an object with the same structure as a set of monty samples. Models written for the original odin package are supported too.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">tidyodin</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,7 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Tidy output from <a href="https://mrc-ide.github.io/odin2" class="external-link">odin2</a>, <a href="https://mrc-ide.github.io/dust2" class="external-link">dust2</a> and <a href="https://mrc-ide.github.io/monty" class="external-link">monty</a>, ready for ggplot2.</p>
+<p>Tidy output from <a href="https://mrc-ide.github.io/odin2" class="external-link">odin2</a> (or <a href="https://mrc-ide.github.io/odin" class="external-link">odin</a>), <a href="https://mrc-ide.github.io/dust2" class="external-link">dust2</a> and <a href="https://mrc-ide.github.io/monty" class="external-link">monty</a>, ready for ggplot2.</p>
 <p>dust2 and monty return arrays whose layout depends on how the model was run. This package converts them to long-format tibbles with one row per value.</p>
 <table class="table">
 <colgroup>
@@ -117,6 +117,7 @@
 </tr>
 </tbody>
 </table>
+<p>Models written for the original <a href="https://mrc-ide.github.io/odin" class="external-link">odin</a> package (odin v1) work too: pass the model to <code><a href="reference/tidy_simulation.html">tidy_simulation()</a></code> with the output of its <code>$run()</code> method, or an odin generator to <code><a href="reference/run_parameter_sets.html">run_parameter_sets()</a></code>.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
