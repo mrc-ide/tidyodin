@@ -20,5 +20,10 @@ Useful links:
 \author{
 \strong{Maintainer}: L. Whittles \email{l.whittles@imperial.ac.uk}
 
+Other contributors:
+\itemize{
+  \item Alexis Vargas Richards [contributor]
+}
+
 }
 \keyword{internal}

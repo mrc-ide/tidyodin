@@ -28,7 +28,8 @@ odin1_output <- function(y, call = rlang::caller_env()) {
   if (!is.numeric(y) || !(length(d) %in% c(2, 3)) || is.null(nms) ||
         !(nms[[1]] %in% c("t", "step"))) {
     cli::cli_abort(
-      c("Can't tidy {.arg y}: expected the output of an odin model's {.code $run()}",
+      c(paste("Can't tidy {.arg y}: expected the output of an odin model's",
+              "{.code $run()}"),
         i = paste("This is a matrix (or, with {.arg replicate}, an array)",
                   "whose first column is {.val t} or {.val step}"),
         i = "Run the model with {.code use_names = TRUE}, the default"),
@@ -127,7 +128,8 @@ simulate_sets_odin1 <- function(spec, pars_list, times, state, time_start,
     discrete <- names(formals(mod$run))[[1]] == "step"
     if (n_particles > 1 && !discrete) {
       cli::cli_abort(
-        c("{.arg n_particles} can only be more than 1 for a discrete-time odin model",
+        c(paste("{.arg n_particles} can only be more than 1 for a",
+                "discrete-time odin model"),
           i = "ODE models are deterministic, so one particle is enough"),
         call = call)
     }

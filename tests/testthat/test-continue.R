@@ -90,8 +90,7 @@ test_that("continuing with particles", {
   expect_equal(again$observations$trajectories[1:3, , 1, , 1],
                many$observations$state[1:3, , , 1])
   expect_named(tidy_trajectories(again),
-               c("chain", "iteration", "sample", "particle", "time",
-                 "variable", "value"))
+               c("sample", "particle", "time", "variable", "value"))
   expect_error(continue_parameter_sets(many, 8:10, n_particles = 2),
                "can't be changed")
 })
@@ -111,6 +110,11 @@ test_that("continue from the end of a fit", {
   tidy <- tidy_trajectories(res)
   expect_setequal(tidy$variable, c("S", "R"))
   expect_equal(range(tidy$time), c(10, 15))
+  ## a fit's chains are kept, through further continuation too
+  expect_named(tidy, c("chain", "iteration", "sample", "time", "variable",
+                       "value"))
+  expect_named(tidy_trajectories(continue_parameter_sets(res, 15:16)),
+               names(tidy))
 
   ## matches doing it by hand
   p <- lapply(seq_len(90), function(i) {
@@ -146,6 +150,8 @@ test_that("continue from a snapshot, and with a subset of draws", {
   sub <- continue_parameter_sets(s, 10:12, obj = fit$filter,
                                  packer = sir_packer(), n_samples = 5)
   expect_equal(dim(sub$pars), c(2, 5, 1))
+  expect_named(tidy_trajectories(sub),
+               c("sample", "time", "variable", "value"))
   i <- match(sub$pars["beta", 2, 1], matrix(s$pars, 2)[1, ])
   expect_equal(sub$observations$trajectories[1, 1, 2, 1],
                matrix(s$observations$state, 4)[1, i])

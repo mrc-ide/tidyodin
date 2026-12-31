@@ -118,6 +118,10 @@ sir_fit_grouped <- function(...) {
 ## Models written for odin (v1), the first matching the "ode" model above
 model1 <- function(name) {
   testthat::skip_if_not_installed("odin")
+  if (name == "sir") {
+    ## odin (v1) runs discrete-time models with dde, which it only suggests
+    testthat::skip_if_not_installed("dde")
+  }
   key <- paste0("odin1_", name)
   if (is.null(cache[[key]])) {
     cache[[key]] <- switch(

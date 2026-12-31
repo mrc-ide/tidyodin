@@ -4,7 +4,9 @@
 ## parameters), with one name per row in `names`. `trailing` describes
 ## every other dimension, in array order, as a named list of the values
 ## each dimension takes. The special trailing name "sample" is expanded
-## into `chain`, `iteration` and `sample` using `n_samples`.
+## into `chain`, `iteration` and `sample` using `n_samples`, unless
+## `n_samples` is NULL (the samples have no chains), when `sample` is
+## kept alone.
 
 column_order <- c("chain", "iteration", "sample", "group", "particle",
                   "time")
@@ -56,7 +58,7 @@ melt_state <- function(x, names, trailing, vars = NULL, dims = NULL,
     n_before <- n_before * length(values)
   }
 
-  if (!is.null(ret$sample)) {
+  if (!is.null(ret$sample) && !is.null(n_samples)) {
     sample <- ret$sample
     ret$chain <- (sample - 1L) %/% n_samples + 1L
     ret$iteration <- (sample - 1L) %% n_samples + 1L

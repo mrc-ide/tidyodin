@@ -55,7 +55,8 @@ should be run deterministically. By default this follows the fit
 (\code{TRUE} for an unfilter, \code{FALSE} for a filter) or the previous run.}
 
 \item{n_samples}{Optional number of parameter sets to select at random
-from \code{pars}. If given, the result has a single chain.}
+from \code{pars}. If given, the result has a single chain, and the tidied
+output identifies runs by \code{sample} alone.}
 
 \item{state, time}{Optional state and time to continue from, instead
 of the final state. \code{state} has one column per sample, so a saved

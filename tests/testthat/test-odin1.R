@@ -78,8 +78,7 @@ test_that("run an odin (v1) model over parameter sets", {
   expect_equal(res$observations$state[, 3, 1], unname(y[11, -1]))
 
   tidy <- tidy_trajectories(res)
-  expect_named(tidy, c("chain", "iteration", "sample", "time", "variable",
-                       "value"))
+  expect_named(tidy, c("sample", "time", "variable", "value"))
   expect_equal(tidy$value[tidy$variable == "I" & tidy$sample == 3],
                unname(y[, "I"]))
 
@@ -164,8 +163,8 @@ test_that("stochastic odin (v1) models with several particles", {
                aperm(unname(y[, -1, ]), c(2, 3, 1)))
 
   tidy <- tidy_trajectories(res)
-  expect_named(tidy, c("chain", "iteration", "sample", "particle", "time",
-                       "variable", "value"))
+  expect_named(tidy, c("sample", "particle", "time", "variable",
+                       "value"))
   ## Summarised over samples and particles
   expect_equal(nrow(summarise_trajectories(tidy)), 3 * 11)
 })
